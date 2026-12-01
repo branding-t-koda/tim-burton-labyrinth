@@ -1,0 +1,15 @@
+# APIキー・認証情報（最重要）
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# プログラムの部品
+node_modules/
+
+# 作業中
+_wip/
+
+# ログ
+*.log

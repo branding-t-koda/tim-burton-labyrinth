@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1b1a">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ラビリンス">
+<title>ラビリンス分岐マップ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>ティム・バートンのラビリンス 分岐マップ</h1>
+  <p>非公式。体験談をもとにした推定を含みます</p>
+</header>
+
+<main>
+  <section id="v-nav" class="view" aria-label="ナビ"></section>
+
+  <section id="v-map" class="view" aria-label="マップ" hidden>
+    <p class="lead">上から下へ進みます。横に並んだ部屋は、どれか1つだけを通ります。部屋の「ここから案内」でナビに切り替わります。</p>
+    <div class="legend">
+      <span class="badge b-many">3人以上</span><span class="badge b-two">2人</span><span class="badge b-one">1人</span><span class="badge b-none">記録なし</span>
+      <span class="badge b-guess">推定</span>
+    </div>
+    <div class="toolbar" id="toolbar" role="group" aria-label="体験者のルートを表示"></div>
+    <p class="routenote" id="routenote"></p>
+    <div class="endpoint">入口<small>口のゲート → 赤いカーテン → ボタンでルーレット</small></div>
+    <div id="map-body"></div>
+    <div class="arrow"><span></span></div>
+    <div class="endpoint">出口</div>
+  </section>
+
+  <section id="v-info" class="view" aria-label="情報" hidden>
+    <div class="panel">
+      <h2>使い方</h2>
+      <ul>
+        <li><b>ナビ</b>：入口のルーレットで光った扉を選ぶと、部屋ごとに「どの扉がどこへ続くか」が出ます。開けた扉をタップすると次の部屋へ進みます</li>
+        <li>最初の部屋だけルーレットで決まります。2つめからは部屋ごとに番号付きの扉を自分で選びます。戻れません</li>
+        <li>どのルートでも、出口までに通る部屋は15です</li>
+        <li>一度開けば、電波がなくても使えます。ホーム画面に追加するとアプリのように開けます</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>どこまで確かか</h2>
+      <ul>
+        <li>作者不明の分岐マップ画像を土台に、体験者4人の「通った順」の記録と、ほか12人の感想で照合しました</li>
+        <li>体験者が書いた扉の番号16か所は、すべて画像と矛盾しませんでした</li>
+        <li>部屋の「○人が通った」は、通ったと書いていた人の数です</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>まだ確かめられていないこと</h2>
+      <ul id="open-q"></ul>
+    </div>
+    <div class="panel">
+      <h2>情報源</h2>
+      <p class="small-h">通った順の記録</p>
+      <ul id="src-people"></ul>
+      <p class="small-h">感想（入れた・入れなかったのみ反映）</p>
+      <p id="src-extra" class="small"></p>
+      <p class="small">会期・チケットなどは<a href="https://tokyo.timburtonexhibition.com/" target="_blank" rel="noopener">公式サイト</a>で確認してください。</p>
+      <p class="small">最終更新：<span id="updated"></span></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="画面の切り替え">
+  <a href="#nav" data-tab="nav">ナビ</a>
+  <a href="#map" data-tab="map">マップ</a>
+  <a href="#info" data-tab="info">情報</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
