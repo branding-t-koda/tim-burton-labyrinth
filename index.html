@@ -3,77 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d1b1a">
+<meta name="theme-color" content="#151a33">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ラビリンス">
 <title>ラビリンス分岐マップ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Stick&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <rect width="7" height="7" fill="#1f2547"/><rect width="3.4" height="7" fill="#8b5cc7"/>
+    </pattern>
+    <radialGradient id="moonglow"><stop offset="0" stop-color="#9fe3e0" stop-opacity=".55"/><stop offset="1" stop-color="#9fe3e0" stop-opacity="0"/></radialGradient>
+    <symbol id="foot" viewBox="0 0 16 16"><ellipse cx="5" cy="9" rx="2.6" ry="4" transform="rotate(-12 5 9)"/><ellipse cx="11" cy="6" rx="2.6" ry="4" transform="rotate(12 11 6)"/></symbol>
+  </defs>
+</svg>
+
 <header class="top">
-  <h1>ティム・バートンのラビリンス 分岐マップ</h1>
-  <p>非公式。体験談をもとにした推定を含みます</p>
+  <svg class="top-moon" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 4a16 16 0 1 0 9 26A13 13 0 0 1 27 4z"/></svg>
+  <p class="top-title">ラビリンス分岐マップ</p>
+  <p class="top-sub">ティム・バートンのラビリンス　非公式ガイド</p>
 </header>
 
 <main>
   <section id="v-nav" class="view" aria-label="ナビ"></section>
 
-  <section id="v-map" class="view" aria-label="マップ" hidden>
-    <p class="lead">上から下へ進みます。横に並んだ部屋は、どれか1つだけを通ります。部屋の「ここから案内」でナビに切り替わります。</p>
-    <div class="legend">
-      <span class="badge b-many">3人以上</span><span class="badge b-two">2人</span><span class="badge b-one">1人</span><span class="badge b-none">記録なし</span>
-      <span class="badge b-guess">推定</span>
+  <section id="v-map" class="view" aria-label="迷路の地図" hidden>
+    <div class="map-head">
+      <h1 class="h-display">迷路の地図</h1>
+      <p class="lead">上から下へ。横に並んだ扉は、どれか1つだけを通ります。道の途中の数字は、開ける扉の番号です。扉をタップすると詳しく見られます。</p>
+      <div class="chips" id="chips" role="group" aria-label="光らせる道"></div>
+      <p class="route-note" id="route-note" aria-live="polite"></p>
     </div>
-    <div class="toolbar" id="toolbar" role="group" aria-label="体験者のルートを表示"></div>
-    <p class="routenote" id="routenote"></p>
-    <div class="endpoint">入口<small>口のゲート → 赤いカーテン → ボタンでルーレット</small></div>
-    <div id="map-body"></div>
-    <div class="arrow"><span></span></div>
-    <div class="endpoint">出口</div>
+    <div id="map-canvas"></div>
+    <p class="legend">縞の扉は誰かが通った部屋、点線の扉はまだ誰も記録していない部屋。扉の右上の数字は足あとの数（通った人数）です。</p>
   </section>
 
-  <section id="v-info" class="view" aria-label="情報" hidden>
-    <div class="panel">
-      <h2>使い方</h2>
-      <ul>
-        <li><b>ナビ</b>：入口のルーレットで光った扉を選ぶと、部屋ごとに「どの扉がどこへ続くか」が出ます。開けた扉をタップすると次の部屋へ進みます</li>
-        <li>最初の部屋だけルーレットで決まります。2つめからは部屋ごとに番号付きの扉を自分で選びます。戻れません</li>
-        <li>どのルートでも、出口までに通る部屋は15です</li>
-        <li>一度開けば、電波がなくても使えます。ホーム画面に追加するとアプリのように開けます</li>
-      </ul>
-    </div>
-    <div class="panel">
-      <h2>どこまで確かか</h2>
-      <ul>
-        <li>作者不明の分岐マップ画像を土台に、体験者4人の「通った順」の記録と、ほか12人の感想で照合しました</li>
-        <li>体験者が書いた扉の番号16か所は、すべて画像と矛盾しませんでした</li>
-        <li>部屋の「○人が通った」は、通ったと書いていた人の数です</li>
-      </ul>
-    </div>
-    <div class="panel">
-      <h2>まだ確かめられていないこと</h2>
-      <ul id="open-q"></ul>
-    </div>
-    <div class="panel">
-      <h2>情報源</h2>
-      <p class="small-h">通った順の記録</p>
-      <ul id="src-people"></ul>
-      <p class="small-h">感想（入れた・入れなかったのみ反映）</p>
-      <p id="src-extra" class="small"></p>
-      <p class="small">会期・チケットなどは<a href="https://tokyo.timburtonexhibition.com/" target="_blank" rel="noopener">公式サイト</a>で確認してください。</p>
-      <p class="small">最終更新：<span id="updated"></span></p>
-    </div>
+  <section id="v-info" class="view book" aria-label="このガイドについて" hidden>
+    <h1 class="h-display">このガイドについて</h1>
+    <h2>使い方</h2>
+    <ul>
+      <li>入口でボタンを押すと、4枚の扉がルーレットで光ります。光った扉を「扉」の画面で選んでください</li>
+      <li>部屋ごとに、どの扉がどこへ続くかが出ます。開けた扉をタップすると次の部屋へ進みます</li>
+      <li>2つめの部屋からは扉を自分で選べます。戻ることはできません。どの道を通っても、出口までの部屋は15です</li>
+      <li>一度開けば電波がなくても使えます。ホーム画面に追加するとアプリのように開けます</li>
+    </ul>
+    <h2>どこまで確かか</h2>
+    <ul>
+      <li>作者不明の分岐マップ画像をもとに、体験者4人の「通った順」の記録と、ほか12人の感想で照らし合わせました</li>
+      <li>体験者が書いた扉の番号16か所は、すべて画像と食い違いませんでした</li>
+      <li>足あとの数は、その部屋を通ったと書いていた人の数です</li>
+    </ul>
+    <h2>まだ分かっていないこと</h2>
+    <ul id="open-q"></ul>
+    <h2>情報源</h2>
+    <p class="small">通った順の記録</p>
+    <ul id="src-people"></ul>
+    <p class="small">感想（入れた・入れなかったのみ反映）</p>
+    <p id="src-extra" class="small"></p>
+    <p class="small">会期・チケットは<a href="https://tokyo.timburtonexhibition.com/" target="_blank" rel="noopener">公式サイト</a>で確かめてください。最終更新 <span id="updated"></span></p>
   </section>
 </main>
 
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></aside>
+
 <nav class="tabs" aria-label="画面の切り替え">
-  <a href="#nav" data-tab="nav">ナビ</a>
-  <a href="#map" data-tab="map">マップ</a>
-  <a href="#info" data-tab="info">情報</a>
+  <a href="#nav" data-tab="nav">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V10a6 6 0 0 1 12 0v11z"/><circle cx="14.5" cy="15" r=".9"/></svg>扉</a>
+  <a href="#map" data-tab="map">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m0 0a1 1 0 0 1 2 1a3 3 0 0 1-5 1a5 5 0 0 1 8-4a7 7 0 0 1-9 9a9 9 0 0 1-6-11"/></svg>地図</a>
+  <a href="#info" data-tab="info">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/></svg>このガイド</a>
 </nav>
 
 <script src="data.js"></script>
