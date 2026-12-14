@@ -69,7 +69,22 @@
       <circle cx="66" cy="74" r="4" fill="#e4002b" stroke="#fff" stroke-width="1.5"/></svg>`;
 
   // 部屋の写真（kodaさんが撮ったもの。data.js の photo）
-  const photoImg = (r, cls) => `<img class="${cls}" src="${esc(r.photo)}" alt="${esc(r.name)}の部屋の写真" loading="lazy" decoding="async">`;
+  // photo は1枚なら文字列、複数なら配列。複数は横にスワイプしてめくる
+  const photosOf = r => [].concat(r.photo || []);
+  const photoImg = (r, cls) => {
+    const ps = photosOf(r);
+    const img = (src, i) => `<img class="${cls}" src="${esc(src)}" alt="${esc(r.name)}の部屋の写真${ps.length > 1 ? `（${i + 1}枚目）` : ""}" loading="lazy" decoding="async">`;
+    if (ps.length === 1) return img(ps[0], 0);
+    return `<div class="photo-strip ${cls}-strip"><div class="ps-track">${ps.map(img).join("")}</div>
+      <span class="ps-count" aria-hidden="true">1 / ${ps.length}　スワイプ ›</span></div>`;
+  };
+  // めくったら「2 / 2」に（scroll は伝わらないので capture で拾う）
+  document.addEventListener("scroll", e => {
+    const t = e.target;
+    if (!t.classList || !t.classList.contains("ps-track")) return;
+    const i = Math.round(t.scrollLeft / t.clientWidth), n = t.children.length;
+    t.parentElement.querySelector(".ps-count").textContent = `${i + 1} / ${n}${i + 1 < n ? "　スワイプ ›" : ""}`;
+  }, true);
 
   const trail = () => {
     const rooms = path.filter(id => !ROOMS[id].virtual);

@@ -176,6 +176,15 @@ main{max-width:640px;margin:0 auto;padding:0 16px 24px;display:flow-root}
 .here-photo{display:block;width:100%;height:auto;max-height:60vh;object-fit:cover;object-position:50% 30%;background:var(--panel);box-shadow:0 0 0 1px #fff3}
 .sheet-photo{display:block;width:calc(100% + 40px);height:auto;max-height:36vh;margin:-16px -20px 14px;object-fit:cover;object-position:50% 25%;background:var(--panel)}
 
+/* 複数の写真：横にスワイプしてめくる */
+.photo-strip{position:relative}
+.ps-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.ps-track::-webkit-scrollbar{display:none}
+.ps-track > img{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.ps-count{position:absolute;right:8px;top:8px;background:#000c;color:#fff;font-weight:700;font-size:.75rem;padding:2px 10px;border:1px solid #fff6;pointer-events:none}
+.sheet-photo-strip{margin:-16px -20px 14px}
+.sheet-photo-strip .sheet-photo{width:100%;margin:0}
+
 /* ---------- オープニング ---------- */
 html.op-open,html.op-open body{overflow:hidden}
 .opening{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;transition:opacity .5s ease, transform .5s var(--ease-door)}
@@ -192,19 +201,18 @@ html.op-open,html.op-open body{overflow:hidden}
 .op-count.done{font-size:clamp(1.8rem,9vw,2.4rem);color:var(--ink)}
 .op-date{margin:6px 0 18px;font-size:.88rem;font-weight:700;color:var(--ink-dim)}
 .op-band{align-self:stretch;height:14px;margin:0 -20px 22px;background:repeating-linear-gradient(90deg, #fff 0 14px, #000 14px 28px)}
-/* ポップなボタン：キャンディ縞のカプセル＋白い縁とずらした影（ステッカー風）。ときどき、ぴょこっと揺れる */
-.op-enter{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,300px);padding:13px 22px;cursor:pointer;
-  border:3px solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:1.3rem;letter-spacing:.1em;
+/* ポップなボタン：キャンディ縞の、少しいびつな形＋白い縁とずらした影（ステッカー風）。ときどき、ぴょこっと揺れる */
+.op-enter{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,300px);padding:15px 22px;cursor:pointer;
+  border:3px solid #fff;border-radius:46px 18px 38px 14px / 34px 22px 40px 18px;color:#fff;font-weight:900;font-size:1.3rem;letter-spacing:.1em;
   background:linear-gradient(-45deg, #e4002b 25%, #ff3d5a 25% 50%, #e4002b 50% 75%, #ff3d5a 75%) 0 0 / 40px 40px;
   text-shadow:2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   box-shadow:6px 6px 0 #fff;rotate:-2deg;margin-right:6px;
-  animation:op-stripe 1.4s linear infinite, op-bob 3.2s ease-in-out infinite;transition:translate .08s, box-shadow .08s}
+  animation:op-bob 3.2s ease-in-out infinite;transition:translate .08s, box-shadow .08s}
 .op-enter:active{translate:5px 5px;box-shadow:1px 1px 0 #fff}
 .op-enter:focus-visible{outline:3px solid #fff;outline-offset:6px}
 .op-door{width:26px;height:26px;flex:none;fill:#000;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 .op-door circle{fill:#fff;stroke:none}
 .op-arrow{display:inline-block;animation:op-nudge 1s ease-in-out infinite}
-@keyframes op-stripe{to{background-position:40px 0}}
 @keyframes op-bob{0%,70%,100%{rotate:-2deg;scale:1} 76%{rotate:3deg;scale:1.07} 83%{rotate:-4deg;scale:1.03} 90%{rotate:0deg;scale:1}}
 @keyframes op-nudge{50%{translate:5px 0}}
 .op-note{margin:16px 0 0;font-size:.72rem;color:var(--ink-dim)}
