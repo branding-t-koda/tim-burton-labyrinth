@@ -1,5 +1,5 @@
 (() => {
-  const {PEOPLE, ROOMS, STAGES, OPEN_QUESTIONS, EXTRA_SOURCES, UPDATED} = window.LAB;
+  const {PEOPLE, ROOMS, STAGES, OPEN_QUESTIONS, EXTRA_SOURCES, UPDATED, ENTRY} = window.LAB;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -64,9 +64,12 @@
   };
 
   const archSVG = cls => `<svg class="${cls}" viewBox="0 0 86 118" aria-hidden="true">
-      <circle cx="43" cy="70" r="58" fill="url(#moonglow)"/>
-      <path d="M6 116 V44 Q6 6 43 5 Q80 6 80 44 V116 Z" fill="url(#stripes)" stroke="#ece4d0" stroke-width="2.2"/>
-      <circle cx="66" cy="74" r="3.2" fill="#ece4d0"/></svg>`;
+      <circle cx="43" cy="70" r="58" fill="url(#redglow)"/>
+      <path d="M6 116 V44 Q6 6 43 5 Q80 6 80 44 V116 Z" fill="url(#stripes)" stroke="#fff" stroke-width="2.2"/>
+      <circle cx="66" cy="74" r="4" fill="#e4002b" stroke="#fff" stroke-width="1.5"/></svg>`;
+
+  // 部屋の写真（kodaさんが撮ったもの。data.js の photo）
+  const photoImg = (r, cls) => `<img class="${cls}" src="${esc(r.photo)}" alt="${esc(r.name)}の部屋の写真" loading="lazy" decoding="async">`;
 
   const trail = () => {
     const rooms = path.filter(id => !ROOMS[id].virtual);
@@ -98,8 +101,8 @@
     if (ex.length === 1 && ex[0].door === "番号なし") hint = "扉は1枚です";
     else if (ex.length === 1) hint = `${ex[0].door}のどれを開けても同じ部屋へ`;
     return `${progress(id)}
-      <section class="here">
-        ${archSVG("here-door")}
+      <section class="here${r.photo ? " has-photo" : ""}">
+        ${r.photo ? photoImg(r, "here-photo") : archSVG("here-door")}
         <div><p class="here-kicker">いまいる部屋</p><h1>${esc(r.name)}</h1>${feet(r)}${guessTag(r)}</div>
       </section>
       ${whoLine(r)}${r.note ? `<p class="note">${esc(r.note)}</p>` : ""}
@@ -122,7 +125,7 @@
   function renderNav() {
     const cur = path[path.length - 1];
     $("#v-nav").innerHTML = !cur ? startView() : cur === "exit" ? exitView() : roomView(cur);
-    if (!cur && !rouletteShown && !reduceMotion) playRoulette();
+    if (!cur && !rouletteShown && !reduceMotion && !document.documentElement.classList.contains("op-open")) playRoulette();
   }
 
   function playRoulette() {
@@ -298,7 +301,7 @@
     const r = ROOMS[id], ex = EXITS[id] || [];
     const inList = r.in.map(([f, d]) => `<li>${esc(short(f))}${ROOMS[f].virtual ? "" : "の部屋"}の${d === "番号なし" ? "扉（1枚）" : "扉" + esc(d)}</li>`).join("");
     const outList = ex.map(({door, to}) => `<li>${door === "番号なし" ? "扉（1枚）" : "扉" + esc(door)}　${esc(ROOMS[to].virtual ? "出口" : short(to))}</li>`).join("");
-    $("#sheet").innerHTML = `<h2 id="sheet-title">${esc(r.name)}</h2>${feet(r)}${guessTag(r)}${whoLine(r)}
+    $("#sheet").innerHTML = `${r.photo ? photoImg(r, "sheet-photo") : ""}<h2 id="sheet-title">${esc(r.name)}</h2>${feet(r)}${guessTag(r)}${whoLine(r)}
       ${r.note ? `<p class="note">${esc(r.note)}</p>` : ""}
       <h3>この部屋に来る扉</h3><ul>${inList}</ul>
       <h3>この部屋の扉の先</h3><ul>${outList}</ul>
@@ -343,7 +346,38 @@
   }
   window.addEventListener("hashchange", route);
 
-  renderMap(); renderInfo(); route();
+  // ---- オープニング（読み込むたびに出す。タブの切り替えでは出さない） ----
+  function opening() {
+    const el = $("#opening");
+    const at = Date.parse(ENTRY.at); // +09:00 付きなので、端末のタイムゾーンに関係なく日本時間の19:30
+    const count = $("#op-count"), kicker = $("#op-kicker");
+    const pad = n => String(n).padStart(2, "0");
+    $("#op-date").textContent = ENTRY.label;
+    const tick = () => {
+      const s = Math.floor((at - Date.now()) / 1000);
+      if (s <= 0) {
+        kicker.hidden = true; count.classList.add("done"); count.textContent = "入場の時間です";
+        return false;
+      }
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      count.innerHTML = `${d ? `${d}<small>日</small> ` : ""}${pad(h)}:${pad(m)}:${pad(s % 60)}`;
+      return true;
+    };
+    const timer = tick() ? setInterval(() => { if (!tick()) clearInterval(timer); }, 1000) : null;
+    document.documentElement.classList.add("op-open");
+    $("#op-enter").addEventListener("click", () => {
+      clearInterval(timer);
+      document.documentElement.classList.remove("op-open");
+      el.classList.add("leaving");
+      setTimeout(() => {
+        el.hidden = true;
+        if (!$("#v-nav").hidden && !path.length && !rouletteShown && !reduceMotion) playRoulette();
+      }, reduceMotion ? 0 : 500);
+    });
+    $("#op-enter").focus({preventScroll: true});
+  }
+
+  opening(); renderMap(); renderInfo(); route();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("./sw.js").catch(() => {});

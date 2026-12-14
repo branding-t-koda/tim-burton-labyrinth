@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#151a33">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,24 +14,39 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Stick&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-      <rect width="7" height="7" fill="#1f2547"/><rect width="3.4" height="7" fill="#8b5cc7"/>
+    <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#000"/><rect width="3.5" height="7" fill="#fff"/>
     </pattern>
-    <radialGradient id="moonglow"><stop offset="0" stop-color="#9fe3e0" stop-opacity=".55"/><stop offset="1" stop-color="#9fe3e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="redglow"><stop offset="0" stop-color="#e4002b" stop-opacity=".6"/><stop offset="1" stop-color="#e4002b" stop-opacity="0"/></radialGradient>
     <symbol id="foot" viewBox="0 0 16 16"><ellipse cx="5" cy="9" rx="2.6" ry="4" transform="rotate(-12 5 9)"/><ellipse cx="11" cy="6" rx="2.6" ry="4" transform="rotate(12 11 6)"/></symbol>
   </defs>
 </svg>
 
+<div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="オープニング">
+  <div class="op-inner">
+    <div class="op-visual"><img src="img/opening.jpg" alt="ティム・バートンのラビリンス" width="720" height="720"></div>
+    <div class="op-body">
+      <p class="op-kicker" id="op-kicker">入場まで</p>
+      <p class="op-count" id="op-count"></p>
+      <p class="op-date" id="op-date"></p>
+      <div class="op-band" aria-hidden="true"></div>
+      <button type="button" class="op-enter" id="op-enter">迷路に入る</button>
+      <p class="op-note">ラビリンス分岐マップ　非公式ガイド</p>
+    </div>
+  </div>
+</div>
+
 <header class="top">
-  <svg class="top-moon" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 4a16 16 0 1 0 9 26A13 13 0 0 1 27 4z"/></svg>
   <p class="top-title">ラビリンス分岐マップ</p>
-  <p class="top-sub">ティム・バートンのラビリンス　非公式ガイド</p>
+  <p class="top-sub">ティム・バートンのラビリンス</p>
+  <span class="top-tag">非公式ガイド</span>
+  <div class="top-band" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -83,7 +98,7 @@
   <a href="#map" data-tab="map">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m0 0a1 1 0 0 1 2 1a3 3 0 0 1-5 1a5 5 0 0 1 8-4a7 7 0 0 1-9 9a9 9 0 0 1-6-11"/></svg>地図</a>
   <a href="#info" data-tab="info">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/></svg>このガイド</a>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>このガイド</a>
 </nav>
 
 <script src="data.js"></script>

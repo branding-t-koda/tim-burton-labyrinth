@@ -1,11 +1,17 @@
 // 圏外でも動くようにアプリのファイルを保存する。data.js などを直したら CACHE の番号を上げる
-const CACHE = "lab-v2";
+const CACHE = "lab-v4";
 const FILES = ["./", "./index.html", "./style.css", "./data.js", "./app.js", "./manifest.webmanifest",
-  "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+  "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./img/opening.jpg"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
+// 部屋の写真は data.js の photo から拾う（写真を足すたびにこの一覧を直さなくてよい）
+self.window = self;
+let PHOTOS = [];
+try { importScripts("./data.js"); PHOTOS = Object.values(self.LAB.ROOMS).filter(r => r.photo).map(r => "./" + r.photo); } catch {}
+
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // 写真が1枚欠けても、アプリ本体の保存は止めない
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => Promise.all(PHOTOS.map(p => c.add(p).catch(() => {}))))));
   self.skipWaiting();
 });
 
