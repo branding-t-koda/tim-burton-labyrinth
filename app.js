@@ -177,7 +177,7 @@
   });
 
   // ---- 地図 ----
-  const W = 360, TOP = 116, GAP = 104;
+  const W = 360, TOP = 132, GAP = 140;
   const POS = {};
   let single = 0;
   STAGES.forEach((st, i) => {
@@ -192,7 +192,8 @@
   POS.roulette = {x: W / 2, y: 22};
   POS.exit = {x: W / 2, y: TOP + STAGES.length * GAP - 6};
   const H = POS.exit.y + 46;
-  const NH = 21; // 扉の高さの半分
+  const NH = 33, HW = 23; // 扉の高さ・幅の半分（扉は幅46×高さ66）
+  const ARCH = `M-${HW},${NH} V-${NH - 24} Q-${HW},-${NH} 0,-${NH} Q${HW},-${NH} ${HW},-${NH - 24} V${NH} Z`;
 
   const spiral = (cx, cy, turns, R) => {
     let d = "";
@@ -215,7 +216,7 @@
 
   function edgeSVG(from, to, door) {
     const a = POS[from], b = POS[to];
-    const y1 = a.y + (from === "roulette" ? 16 : NH + 18), y2 = b.y - (to === "exit" ? 18 : NH + 2);
+    const y1 = a.y + (from === "roulette" ? 16 : NH + 22), y2 = b.y - (to === "exit" ? 18 : NH + 2);
     const bend = (rnd(from + to) - 0.5) * 30;
     const c1 = {x: a.x + bend, y: y1 + (y2 - y1) * 0.45}, c2 = {x: b.x - bend, y: y2 - (y2 - y1) * 0.45};
     const d = `M${a.x.toFixed(1)},${y1.toFixed(1)} C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${b.x.toFixed(1)},${y2.toFixed(1)}`;
@@ -232,14 +233,25 @@
 
   function nodeSVG(id) {
     const r = ROOMS[id], p = POS[id], n = count(r), t = tier(n);
-    const rot = ((rnd(id, 3) - 0.5) * 10).toFixed(1);
-    return `<g class="m-node t-${t}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}">
-      <rect x="${p.x - 44}" y="${p.y - NH - 6}" width="88" height="${NH * 2 + 30}" fill="transparent"/>
+    const rot = ((rnd(id, 3) - 0.5) * 8).toFixed(1);
+    const ph = photosOf(r)[0];
+    // 写真のある部屋だけ、ときどき戸板が開いて写真がのぞく。開く間隔とタイミングは部屋ごとにずらす
+    const dur = (5 + rnd(id, 5) * 4).toFixed(2), dl = (0.6 + rnd(id, 6) * 4).toFixed(2);
+    // 奥の暗い地 → 写真（扉の形で切り抜き）→ 縞の戸板（ドアノブ付き）→ 扉の枠
+    return `<g class="m-node t-${t}${ph ? " has-photo" : ""}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}">
+      <rect x="${p.x - 46}" y="${p.y - NH - 8}" width="92" height="${NH * 2 + 32}" fill="transparent"/>
       <g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${rot})">
-        <path class="arch" d="M-15,${NH} V-5 Q-15,-${NH} 0,-${NH} Q15,-${NH} 15,-5 V${NH} Z" fill="url(#stripes)"/>
-        <circle class="cnt-c" cx="15" cy="-${NH - 3}" r="8"/><text class="cnt" x="15" y="-${NH - 3}">${n || "?"}</text>
+        <clipPath id="cp-${id}"><path d="${ARCH}"/></clipPath>
+        <path class="back" d="${ARCH}"/>
+        ${ph ? `<image href="${esc(ph)}" x="-${HW}" y="-${NH}" width="${HW * 2}" height="${NH * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${id})"/>` : ""}
+        <g class="leaf${ph ? " peek" : ""}" style="--dur:${dur}s;--dl:${dl}s">
+          <path class="arch" d="${ARCH}" fill="url(#stripes)"/>
+          <circle class="knob" cx="${HW - 7}" cy="6" r="3"/>
+        </g>
+        <path class="frame" d="${ARCH}"/>
+        <circle class="cnt-c" cx="${HW}" cy="-${NH - 4}" r="9"/><text class="cnt" x="${HW}" y="-${NH - 4}">${n || "?"}</text>
       </g>
-      <text class="lbl" x="${p.x.toFixed(1)}" y="${(p.y + NH + 15).toFixed(1)}">${esc(short(id))}</text>
+      <text class="lbl" x="${p.x.toFixed(1)}" y="${(p.y + NH + 16).toFixed(1)}">${esc(short(id))}</text>
     </g>`;
   }
 
@@ -249,11 +261,11 @@
       (r.in || []).forEach(([from, door]) => edges.push(edgeSVG(from, id, door)));
       if (!r.virtual) nodes.push(nodeSVG(id));
     }
-    const stars = Array.from({length: 26}, (_, i) => {
+    const stars = Array.from({length: 34}, (_, i) => {
       const x = rnd("s" + i) * W, y = rnd("s" + i, 1) * H;
       return `<circle class="m-star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rnd("s" + i, 2) * 1.1 + 0.3).toFixed(2)}"/>`;
     }).join("");
-    const deco = [spiral(18, 300, 4, 26), spiral(W - 14, 760, 3.5, 22), spiral(16, 1210, 4, 24), spiral(W - 18, 1530, 3, 18)]
+    const deco = [spiral(18, H * 0.17, 4, 26), spiral(W - 14, H * 0.44, 3.5, 22), spiral(16, H * 0.7, 4, 24), spiral(W - 18, H * 0.89, 3, 18)]
       .map(d => `<path class="m-deco" d="${d}"/>`).join("");
     const gate = (p, label, w) => `<path class="m-gate" d="M${p.x - w},${p.y + 16} V${p.y - 2} Q${p.x - w},${p.y - 18} ${p.x},${p.y - 18} Q${p.x + w},${p.y - 18} ${p.x + w},${p.y - 2} V${p.y + 16} Z"/>
       <text class="m-gate-t" x="${p.x}" y="${p.y + 9}">${label}</text>`;
@@ -305,8 +317,8 @@
       route.style.strokeDashoffset = 0;
     }
     document.querySelectorAll(".m-node").forEach(n => n.classList.add(st[n.dataset.id] !== undefined ? "on" : "dim"));
-    steps.innerHTML = ids.map(id => `<circle class="m-step-c" cx="${POS[id].x - 24}" cy="${POS[id].y - 14}" r="8"/>
-      <text class="m-step" x="${POS[id].x - 24}" y="${POS[id].y - 14}">${st[id]}</text>`).join("");
+    steps.innerHTML = ids.map(id => `<circle class="m-step-c" cx="${POS[id].x - HW - 11}" cy="${POS[id].y - NH + 8}" r="9"/>
+      <text class="m-step" x="${POS[id].x - HW - 11}" y="${POS[id].y - NH + 8}">${st[id]}</text>`).join("");
   }
 
   $("#chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setRoute(b.dataset.mode); });
@@ -325,10 +337,20 @@
     $("#sheet").scrollTop = 0;
     $("#sheet [data-start]").focus({preventScroll: true}); // 写真の上が隠れないよう、スクロールさせない
   }
-  const closeSheet = () => { $("#sheet").hidden = true; $("#sheet-backdrop").hidden = true; };
-  $("#map-canvas").addEventListener("click", e => { const n = e.target.closest(".m-node"); if (n) openSheet(n.dataset.id); });
+  const closeSheet = () => {
+    $("#sheet").hidden = true; $("#sheet-backdrop").hidden = true;
+    document.querySelectorAll(".m-node.opening").forEach(n => n.classList.remove("opening")); // 扉を閉める
+  };
+  // 地図の扉をタップ → 扉が大きく開いてから詳細シート
+  const openDoor = n => {
+    if (reduceMotion) return openSheet(n.dataset.id);
+    if (n.classList.contains("opening")) return;
+    n.classList.add("opening");
+    setTimeout(() => openSheet(n.dataset.id), 420);
+  };
+  $("#map-canvas").addEventListener("click", e => { const n = e.target.closest(".m-node"); if (n) openDoor(n); });
   $("#map-canvas").addEventListener("keydown", e => {
-    const n = e.target.closest(".m-node"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(n.dataset.id); }
+    const n = e.target.closest(".m-node"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDoor(n); }
   });
   $("#sheet-backdrop").addEventListener("click", closeSheet);
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
@@ -381,16 +403,20 @@
     };
     const timer = tick() ? setInterval(() => { if (!tick()) clearInterval(timer); }, 1000) : null;
     document.documentElement.classList.add("op-open");
-    $("#op-enter").addEventListener("click", () => {
+    const btn = $("#op-enter");
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("open")) return;
+      btn.classList.add("open"); // 扉が大きく開いてから、画面が消える
       clearInterval(timer);
-      document.documentElement.classList.remove("op-open");
-      el.classList.add("leaving");
       setTimeout(() => {
-        el.hidden = true;
-        if (!$("#v-nav").hidden && !path.length && !rouletteShown && !reduceMotion) playRoulette();
-      }, reduceMotion ? 0 : 500);
+        document.documentElement.classList.remove("op-open");
+        el.classList.add("leaving");
+        setTimeout(() => {
+          el.hidden = true;
+          if (!$("#v-nav").hidden && !path.length && !rouletteShown && !reduceMotion) playRoulette();
+        }, reduceMotion ? 0 : 500);
+      }, reduceMotion ? 0 : 450);
     });
-    $("#op-enter").focus({preventScroll: true});
   }
 
   opening(); renderMap(); renderInfo(); route();
