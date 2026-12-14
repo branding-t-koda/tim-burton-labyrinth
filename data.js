@@ -20,7 +20,7 @@ window.LAB = {
 
   ROOMS: {
     roulette: {name: "ルーレット（入口）", short: "ルーレット", virtual: true},
-    legs: {name: "脚長オブジェ", in: [["roulette", "①"]], who: {W: 1},
+    legs: {name: "脚長オブジェ", photo: "img/rooms/legs.jpg", in: [["roulette", "①"]], who: {W: 1},
       note: "赤い通路に縞模様の人形（wkkazuyaさん）。すぐ先がバットマンなので、yoliceさんは「最初はバットマン」と書いたとみられる"},
     vincent: {name: "ヴィンセント", in: [["roulette", "②③"]], who: {N: 1, M: 1}, note: "アンテナ付きの生物も（なみさん）"},
     toy: {name: "トラジック・トイ", in: [["roulette", "④"]], who: {}},

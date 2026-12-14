@@ -307,7 +307,8 @@
       <h3>この部屋の扉の先</h3><ul>${outList}</ul>
       <div class="row"><button type="button" class="btn" data-close>閉じる</button><button type="button" class="btn primary" data-start="${id}">ここから案内</button></div>`;
     $("#sheet").hidden = false; $("#sheet-backdrop").hidden = false;
-    $("#sheet [data-start]").focus();
+    $("#sheet").scrollTop = 0;
+    $("#sheet [data-start]").focus({preventScroll: true}); // 写真の上が隠れないよう、スクロールさせない
   }
   const closeSheet = () => { $("#sheet").hidden = true; $("#sheet-backdrop").hidden = true; };
   $("#map-canvas").addEventListener("click", e => { const n = e.target.closest(".m-node"); if (n) openSheet(n.dataset.id); });
