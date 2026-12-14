@@ -1,4 +1,8 @@
-/* 公式サイト風：黒地・白黒の縦縞・赤の差し色・極太ゴシック（公式の画像・ロゴは使わない） */
+/* 公式サイト風：黒地・白黒の縦縞・赤の差し色・極太ゴシック */
+/* 書体はアプリに同梱（iPhone・Android・圏外で同じ見た目に）。文字が増えたら tools/subset_font.py で作り直す */
+@font-face{font-family:"LabSans";src:url("fonts/noto-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"LabSans";src:url("fonts/noto-700.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"LabSans";src:url("fonts/noto-900.woff") format("woff");font-weight:900;font-display:swap}
 :root{
   --bg:#000;            /* 地 */
   --panel:#111;         /* 一段明るい面 */
@@ -9,8 +13,8 @@
   --red-txt:#ff4053;    /* 黒地の小さい文字用の赤（読みやすさ優先で明るめ） */
   --gray:#8c8c8c;       /* 未確認・推定 */
   --stripe:repeating-linear-gradient(90deg, #fff 0 8px, #000 8px 16px);
-  --display:"Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-  --body:"Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --display:"LabSans", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --body:"LabSans", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   --ease-door:cubic-bezier(.5,0,.2,1);
   color-scheme:dark;
 }
@@ -148,7 +152,10 @@ main{max-width:640px;margin:0 auto;padding:0 16px 24px;display:flow-root}
 .m-node:focus-visible{outline:none}
 .m-node:focus-visible .frame{stroke:var(--red-txt);stroke-width:3}
 .m-node.on .frame{stroke:var(--red);stroke-width:3;filter:drop-shadow(0 0 6px var(--red))}
-.m-node.dim{opacity:.3}
+/* 道にない部屋：戸板・枠・文字だけ薄くし、後ろの写真は薄くしない（戸板ごしに写真が透けて見える） */
+.m-node.dim .leaf,.m-node.dim .frame,.m-node.dim .lbl,.m-node.dim .cnt-c,.m-node.dim .cnt{opacity:.5}
+/* 会場の照明で暗い写真が多いので、地図の中だけ少し明るく */
+#map-canvas image{filter:brightness(1.2)}
 .m-route{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #e4002baa);opacity:.95}
 .m-step-c{fill:var(--red);stroke:#fff;stroke-width:1.2} .m-step{font-family:var(--display);font-weight:900;font-size:11px;fill:#fff;text-anchor:middle;dominant-baseline:central}
 .m-deco{fill:none;stroke:var(--ink);stroke-opacity:.12;stroke-width:1.4}

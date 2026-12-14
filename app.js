@@ -177,7 +177,7 @@
   });
 
   // ---- 地図 ----
-  const W = 360, TOP = 132, GAP = 140;
+  const W = 360, TOP = 142, GAP = 170;
   const POS = {};
   let single = 0;
   STAGES.forEach((st, i) => {
@@ -192,8 +192,8 @@
   POS.roulette = {x: W / 2, y: 22};
   POS.exit = {x: W / 2, y: TOP + STAGES.length * GAP - 6};
   const H = POS.exit.y + 46;
-  const NH = 33, HW = 23; // 扉の高さ・幅の半分（扉は幅46×高さ66）
-  const ARCH = `M-${HW},${NH} V-${NH - 24} Q-${HW},-${NH} 0,-${NH} Q${HW},-${NH} ${HW},-${NH - 24} V${NH} Z`;
+  const NH = 42, HW = 29; // 扉の高さ・幅の半分（扉は幅58×高さ84）
+  const ARCH = `M-${HW},${NH} V-${NH - HW - 1} Q-${HW},-${NH} 0,-${NH} Q${HW},-${NH} ${HW},-${NH - HW - 1} V${NH} Z`;
 
   const spiral = (cx, cy, turns, R) => {
     let d = "";
@@ -239,17 +239,17 @@
     const dur = (5 + rnd(id, 5) * 4).toFixed(2), dl = (0.6 + rnd(id, 6) * 4).toFixed(2);
     // 奥の暗い地 → 写真（扉の形で切り抜き）→ 縞の戸板（ドアノブ付き）→ 扉の枠
     return `<g class="m-node t-${t}${ph ? " has-photo" : ""}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}">
-      <rect x="${p.x - 46}" y="${p.y - NH - 8}" width="92" height="${NH * 2 + 32}" fill="transparent"/>
+      <rect x="${p.x - HW - 16}" y="${p.y - NH - 8}" width="${HW * 2 + 32}" height="${NH * 2 + 32}" fill="transparent"/>
       <g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${rot})">
         <clipPath id="cp-${id}"><path d="${ARCH}"/></clipPath>
         <path class="back" d="${ARCH}"/>
         ${ph ? `<image href="${esc(ph)}" x="-${HW}" y="-${NH}" width="${HW * 2}" height="${NH * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${id})"/>` : ""}
         <g class="leaf${ph ? " peek" : ""}" style="--dur:${dur}s;--dl:${dl}s">
           <path class="arch" d="${ARCH}" fill="url(#stripes)"/>
-          <circle class="knob" cx="${HW - 7}" cy="6" r="3"/>
+          <circle class="knob" cx="${HW - 8}" cy="8" r="3.5"/>
         </g>
         <path class="frame" d="${ARCH}"/>
-        <circle class="cnt-c" cx="${HW}" cy="-${NH - 4}" r="9"/><text class="cnt" x="${HW}" y="-${NH - 4}">${n || "?"}</text>
+        <circle class="cnt-c" cx="${HW}" cy="-${NH - 4}" r="10"/><text class="cnt" x="${HW}" y="-${NH - 4}">${n || "?"}</text>
       </g>
       <text class="lbl" x="${p.x.toFixed(1)}" y="${(p.y + NH + 16).toFixed(1)}">${esc(short(id))}</text>
     </g>`;

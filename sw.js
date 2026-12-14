@@ -1,7 +1,8 @@
 // 圏外でも動くようにアプリのファイルを保存する。data.js などを直したら CACHE の番号を上げる
-const CACHE = "lab-v7";
+const CACHE = "lab-v8";
 const FILES = ["./", "./index.html", "./style.css", "./data.js", "./app.js", "./manifest.webmanifest",
-  "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./img/opening.jpg"];
+  "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./img/opening.jpg",
+  "./fonts/noto-400.woff", "./fonts/noto-700.woff", "./fonts/noto-900.woff"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 // 部屋の写真は data.js の photo から拾う（写真を足すたびにこの一覧を直さなくてよい）
