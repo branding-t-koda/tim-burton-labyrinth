@@ -158,6 +158,7 @@
 
   function go(next) {
     path.push(next); save(); renderNav(); window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("lab:go", {detail: next})); // 夜のモードの演出（haunt.js）
   }
 
   $("#v-nav").addEventListener("click", e => {

@@ -1,6 +1,6 @@
 // 圏外でも動くようにアプリのファイルを保存する。data.js などを直したら CACHE の番号を上げる
-const CACHE = "lab-v8";
-const FILES = ["./", "./index.html", "./style.css", "./data.js", "./app.js", "./manifest.webmanifest",
+const CACHE = "lab-v9";
+const FILES = ["./", "./index.html", "./style.css", "./data.js", "./app.js", "./haunt.js", "./haunt.css", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./img/opening.jpg",
   "./fonts/noto-400.woff", "./fonts/noto-700.woff", "./fonts/noto-900.woff"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

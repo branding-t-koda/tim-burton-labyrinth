@@ -213,8 +213,9 @@ html.op-open,html.op-open body{overflow:hidden}
 .opening[hidden]{display:none}
 .opening.leaving{opacity:0;transform:scale(1.04);pointer-events:none}
 .op-inner{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
-.op-visual{position:relative}
-.op-visual img{display:block;width:100%;height:auto;aspect-ratio:1}
+.op-visual{position:relative;overflow:hidden}
+/* 縦長（3:4）の絵。画面が低い端末でもボタンが見えるよう、高さは画面の6割まで（門と2人が残る位置で切る） */
+.op-visual img{display:block;width:100%;height:auto;aspect-ratio:3/4;max-height:62vh;object-fit:cover;object-position:50% 40%}
 .op-visual::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(transparent, var(--bg))}
 .op-body{position:relative;margin-top:-28px;padding:0 20px calc(24px + env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center}
 .op-kicker{margin:0;color:var(--red-txt);font-weight:900;font-size:.95rem;letter-spacing:.2em}
